@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Quiz Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="ambient">
+      <div class="ambient__mesh"></div>
+      <div class="ambient__orb ambient__orb--1"></div>
+      <div class="ambient__orb ambient__orb--2"></div>
+      <div class="ambient__orb ambient__orb--3"></div>
+      <div class="ambient__grid"></div>
+    </div>
+
+    <header class="topbar" id="topbar">
+      <button class="topbar__back hidden" id="btn-back" aria-label="Назад">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="topbar__brand">
+        <span class="topbar__logo">⚡</span>
+        <span class="topbar__title">Quiz Game</span>
+      </div>
+      <div class="topbar__slot"></div>
+    </header>
+
+    <main class="main" id="main">
+      <!-- HOME -->
+      <section id="screen-home" class="screen screen--active" data-screen="home">
+        <div class="hero">
+          <div class="hero__badge">🎮 Играй. Создавай. Побеждай.</div>
+          <h1 class="hero__title">Quiz Game</h1>
+          <p class="hero__subtitle">Создай викторину за минуту или присоединись к друзьям по PIN-коду. Соревнуйся в реальном времени!</p>
+        </div>
+
+        <div class="hero-preview">
+          <div class="preview-room">
+            <div class="preview-room__header">
+              <span class="preview-room__pin">PIN <strong>482 917</strong></span>
+              <span class="preview-room__live"><span class="pulse-dot"></span> Live</span>
+            </div>
+            <div class="preview-room__players">
+              <div class="preview-avatar" style="--av-color:#7c3aed">А</div>
+              <div class="preview-avatar" style="--av-color:#ec4899">М</div>
+              <div class="preview-avatar" style="--av-color:#06b6d4">К</div>
+              <div class="preview-avatar preview-avatar--more">+4</div>
+            </div>
+            <div class="preview-room__question">Какая планета самая большая?</div>
+            <div class="preview-room__answers">
+              <span class="preview-answer preview-answer--a">A</span>
+              <span class="preview-answer preview-answer--b">B</span>
+              <span class="preview-answer preview-answer--c">C</span>
+              <span class="preview-answer preview-answer--d">D</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button class="btn btn--hero btn--primary" id="btn-create-game">
+            <span class="btn__icon">✨</span>
+            Создать игру
+          </button>
+          <button class="btn btn--hero btn--secondary" id="btn-join-game">
+            <span class="btn__icon">🔗</span>
+            Войти в игру
+          </button>
+          <button class="btn btn--hero btn--ghost" id="btn-quick-play">
+            <span class="btn__icon">⚡</span>
+            Быстрая игра
+          </button>
+        </div>
+
+        <div class="join-inline hidden" id="join-inline">
+          <label class="field">
+            <span class="field__label">PIN-код игры</span>
+            <input type="text" class="field__input field__input--pin" id="join-pin-input" maxlength="6" inputmode="numeric" placeholder="000000" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Ваше имя</span>
+            <input type="text" class="field__input" id="join-name-input" maxlength="16" placeholder="Введите имя">
+          </label>
+          <button class="btn btn--primary" id="btn-join-submit">Присоединиться</button>
+        </div>
+      </section>
+
+      <!-- CREATE QUIZ -->
+      <section id="screen-create" class="screen" data-screen="create">
+        <div class="page-header">
+          <h2 class="page-header__title">Создание викторины</h2>
+          <p class="page-header__desc">Добавь вопросы, настрой таймер и баллы</p>
+        </div>
+
+        <div class="card card--glass">
+          <label class="field">
+            <span class="field__label">Название викторины</span>
+            <input type="text" class="field__input" id="quiz-title-input" placeholder="Моя супер-викторина" maxlength="60">
+          </label>
+          <label class="field">
+            <span class="field__label">Ваше имя (ведущий)</span>
+            <input type="text" class="field__input" id="host-name-input" placeholder="Введите имя" maxlength="16">
+          </label>
+        </div>
+
+        <div class="section-header">
+          <h3 class="section-header__title">Вопросы <span class="badge" id="questions-count">0</span></h3>
+          <button class="btn btn--sm btn--secondary" id="btn-add-question">+ Добавить</button>
+        </div>
+
+        <div id="questions-list" class="questions-list"></div>
+
+        <div class="card card--glass question-editor hidden" id="question-editor">
+          <h3 class="editor-title" id="editor-title">Новый вопрос</h3>
+
+          <label class="field">
+            <span class="field__label">Текст вопроса</span>
+            <textarea class="field__input field__textarea" id="q-text" rows="2" placeholder="Введите вопрос..." maxlength="200"></textarea>
+          </label>
+
+          <div class="field-row">
+            <label class="field field--half">
+              <span class="field__label">Тип</span>
+              <select class="field__input field__select" id="q-type">
+                <option value="choice">Выбор ответа</option>
+              </select>
+            </label>
+            <label class="field field--half">
+              <span class="field__label">Таймер (сек)</span>
+              <input type="number" class="field__input" id="q-timer" min="5" max="60" value="20">
+            </label>
+            <label class="field field--half">
+              <span class="field__label">Баллы</span>
+              <input type="number" class="field__input" id="q-points" min="100" max="5000" step="100" value="1000">
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Варианты ответа (отметь правильный)</span>
+            <div id="q-answers" class="editor-answers"></div>
+            <button class="btn btn--sm btn--ghost" id="btn-add-answer">+ Вариант</button>
+          </div>
+
+          <div class="editor-actions">
+            <button class="btn btn--ghost" id="btn-cancel-edit">Отмена</button>
+            <button class="btn btn--secondary" id="btn-preview-question">Preview</button>
+            <button class="btn btn--primary" id="btn-save-question">Сохранить</button>
+          </div>
+        </div>
+
+        <div class="sticky-footer">
+          <button class="btn btn--primary btn--lg" id="btn-launch-quiz" disabled>
+            Запустить игру →
+          </button>
+        </div>
+      </section>
+
+      <!-- LOBBY -->
+      <section id="screen-lobby" class="screen" data-screen="lobby">
+        <div class="lobby-pin-card card card--glass">
+          <span class="lobby-pin-card__label">PIN-код игры</span>
+          <div class="lobby-pin-card__code" id="lobby-pin">000000</div>
+          <p class="lobby-pin-card__hint">Поделись кодом с друзьями — они могут войти с главной страницы</p>
+          <div class="lobby-status">
+            <span class="pulse-dot"></span>
+            <span id="lobby-status-text">Ожидание игроков...</span>
+          </div>
+        </div>
+
+        <div class="card card--glass">
+          <div class="section-header">
+            <h3 class="section-header__title">Игроки</h3>
+            <span class="badge badge--live" id="lobby-player-count">0</span>
+          </div>
+          <div id="lobby-players" class="player-grid"></div>
+          <p class="empty-state hidden" id="lobby-empty">Пока никого нет. Отправь PIN друзьям!</p>
+        </div>
+
+        <div class="lobby-info card card--glass">
+          <div class="lobby-info__item">
+            <span class="lobby-info__label">Викторина</span>
+            <span class="lobby-info__value" id="lobby-quiz-title">—</span>
+          </div>
+          <div class="lobby-info__item">
+            <span class="lobby-info__label">Вопросов</span>
+            <span class="lobby-info__value" id="lobby-quiz-count">0</span>
+          </div>
+        </div>
+
+        <button class="btn btn--primary btn--lg hidden" id="btn-start-game">
+          🚀 Начать игру
+        </button>
+        <p class="lobby-waiting hidden" id="lobby-waiting">Ожидайте, пока ведущий начнёт игру...</p>
+      </section>
+
+      <!-- PLAY -->
+      <section id="screen-play" class="screen" data-screen="play">
+        <div class="play-layout">
+          <div class="play-main">
+            <div class="play-top">
+              <div class="play-meta">
+                <span class="play-meta__q" id="play-q-num">1 / 10</span>
+                <span class="play-meta__pts" id="play-q-points">1000 pts</span>
+              </div>
+              <div class="timer-ring" id="timer-ring">
+                <svg viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="24" class="timer-ring__bg"/>
+                  <circle cx="28" cy="28" r="24" class="timer-ring__fill" id="timer-circle"/>
+                </svg>
+                <span class="timer-ring__value" id="timer-value">20</span>
+              </div>
+            </div>
+
+            <div class="card card--glass play-question-card" id="play-question-card">
+              <span class="category-pill" id="play-category">Категория</span>
+              <h2 class="play-question" id="play-question-text">Вопрос</h2>
+              <div class="play-answers" id="play-answers"></div>
+
+              <div class="play-feedback hidden" id="play-feedback">
+                <div class="play-feedback__icon" id="play-feedback-icon"></div>
+                <p class="play-feedback__text" id="play-feedback-text"></p>
+                <p class="play-feedback__bonus hidden" id="play-feedback-bonus"></p>
+                <p class="play-feedback__hint" id="play-feedback-hint"></p>
+              </div>
+
+              <div class="countdown-overlay hidden" id="countdown-overlay">
+                <span class="countdown-number" id="countdown-number">3</span>
+              </div>
+            </div>
+
+            <button class="btn btn--primary hidden" id="btn-next-question">Далее →</button>
+          </div>
+
+          <aside class="play-sidebar card card--glass">
+            <h3 class="sidebar-title">🏆 Лидеры</h3>
+            <div class="sidebar-rank hidden" id="sidebar-my-rank">
+              Твоё место: <strong id="my-rank-value">—</strong>
+            </div>
+            <div class="leaderboard" id="leaderboard"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="screen-results" class="screen" data-screen="results">
+        <div class="results-header">
+          <h2 class="results-header__title">Игра окончена!</h2>
+          <p class="results-header__subtitle" id="results-subtitle">Финальные результаты</p>
+        </div>
+
+        <div class="podium" id="podium"></div>
+
+        <div class="card card--glass results-stats" id="results-stats"></div>
+
+        <div class="card card--glass">
+          <h3 class="section-header__title">Полная таблица</h3>
+          <div class="leaderboard leaderboard--full" id="results-leaderboard"></div>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn btn--primary btn--lg" id="btn-play-again">Играть снова</button>
+          <button class="btn btn--secondary btn--lg" id="btn-go-home">На главную</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Preview Modal -->
+    <div class="modal hidden" id="preview-modal">
+      <div class="modal__backdrop" id="preview-backdrop"></div>
+      <div class="modal__content card card--glass">
+        <button class="modal__close" id="preview-close" aria-label="Закрыть">×</button>
+        <h3 class="modal__title">Preview вопроса</h3>
+        <div id="preview-content"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
